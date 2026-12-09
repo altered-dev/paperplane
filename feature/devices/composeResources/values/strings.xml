@@ -1,0 +1,10 @@
+<resources>
+    <string name="back">Назад</string>
+    <string name="settings">Настройки</string>
+    <string name="devices">Устройства</string>
+    <string name="empty_title">Пока нет устройств</string>
+    <string name="empty_detail">Устройство появится здесь после первой авторизации.</string>
+    <string name="browser_platform">Браузер</string>
+    <string name="unknown_platform">Устройство</string>
+    <string name="forget_device">Удалить %1$s</string>
+</resources>

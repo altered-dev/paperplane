@@ -1,0 +1,24 @@
+# Miracast на TV-Station
+
+Цель — повтор экрана с совместимого Windows-компьютера или Android-телефона. Для iPhone в Paperplane уже есть AirPlay. Сеанс Miracast даёт живое изображение и звук. Название трека, очередь, пауза и перемотка файла остаются у отправителя.
+
+## Что есть на YNDX-00077
+
+Проверка через ADB 22 ноября 2026 года: Android объявляет `android.hardware.wifi.direct`, запущен сервис `wifip2p`. Разрешение `android.permission.CONFIGURE_WIFI_DISPLAY` имеет уровень `signature`. Paperplane его не запрашивает. Обработчика `android.settings.WIFI_DISPLAY_SETTINGS` на этой прошивке не найдено. Эти признаки подтверждают Wi-Fi Direct, работоспособность режима дисплея-приёмника требует сеанса с реальным отправителем.
+
+На ТВ установлен `com.ecloud.eshare.server` версии `11.10.18.ns.all.tv`. PackageManager разрешает Leanback-запуск в `.CifsClientActivity`. Подписи активных пакетов EShare и Android различаются. У EShare отдельный shared UID `android.uid.eshare` (10072), в нём обнаружен только пакет EShare. Запрос `dumpsys package check-permission` вернул для EShare −1 (отказ) для `CONFIGURE_WIFI_DISPLAY` и 0 (выдано) для `CHANGE_WIFI_STATE`. Во время наблюдения были видны сервисы AirPlay, DLNA и CifsServer. Яндекс описывает трансляцию через клиент EShare по локальной сети. Производитель отдельно документирует Win+K для совместимых редакций ESharePro. Нужен реальный сеанс Win+K или Smart View, чтобы установить, принимает ли Miracast установленная редакция и кто обслуживает WFD на этой прошивке. [Справка Яндекса](https://alice.yandex.ru/support/ru/tv/screen-mirroring.html) · [Руководство ESharePro](https://eshare.app/doc/guide/pro/)
+
+## Варианты интеграции
+
+| Вариант | Что нужно для решения |
+|---|---|
+| Открывать EShare | Сначала открыть EShare на ТВ и проверить штатное подключение через Win+K либо Smart View с совместимого телефона. Проверить имя ТВ, первый кадр, звук и возврат после отключения. При положительном результате Paperplane может предлагать «Открыть EShare» через публичный launcher intent. Экраном и сеансом в этом варианте владеет EShare. |
+| Принимать внутри Paperplane | Нужен поддержанный прошивкой API или SDK производителя для объявления WFD Primary Sink, согласования P2P-группы и получения потока. В Android 11 установка WFD-информации проверяется системным сервисом. Обычного разрешения на работу с Wi-Fi Direct недостаточно. Наличие `userdebug` у тестовой станции само по себе не даёт приложению подпись платформы. [Реализация Android 11](https://android.googlesource.com/platform/prebuilts/fullsdk/sources/android-30/+/refs/heads/androidx-room-release/com/android/server/wifi/p2p/WifiP2pServiceImpl.java) |
+| Использовать открытый стек | MiracleCast содержит Linux-приёмник и зависит от инфраструктуры Linux. Его можно использовать как эталон согласования сеанса и воспроизведения. Для Android всё равно нужен поддерживаемый путь управления радио. Проект Android Wi-Fi Display Sink из AOSP-исходников привязан к системным библиотекам. [MiracleCast](https://github.com/albfan/miraclecast) · [Состав Android-приёмника](https://github.com/ivygroup/miracast-sink/blob/master/native/wifi-display/Android.mk) |
+| Miracast over Infrastructure | Windows может вести сеанс через существующую сеть. Для первого обнаружения спецификация требует P2P Beacon или Probe Response с признаком поддержки. Затем используются адрес или разрешение имени через DNS/mDNS и TCP 7250. Объявления `_display._tcp` в локальной сети недостаточно для штатного обнаружения через Win+K. [Инициализация приёмника MS-MICE](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-mice/f6b2c820-ff11-4593-8b87-614868401a60) · [Последовательность подключения](https://learn.microsoft.com/en-us/openspecs/windows_protocols/ms-mice/940d808c-97f8-418e-a8a9-c471dc0d21bb) |
+
+## Как вписать в Paperplane
+
+Встроенный `MiracastReceiverAdapter` публикует в общий координатор режим повтора экрана, имя отправителя и возможности завершения сеанса. За адаптером остаются обнаружение и согласование WFD по RTSP. При выборе RTP с MPEG-TS приёмник разбирает транспортный поток и передаёт согласованные дорожки в MediaCodec и аудиовывод. Экран `feature/mirroring` сохраняет пропорции и использует имеющиеся состояния подключения, первого кадра и завершения. Пульт управляет локальной громкостью и выходом. Контролы музыкального и видеоплеера здесь не нужны. Возможность вывода защищённого контента зависит от поддерживаемого HDCP-тракта и проверяется отдельно.
+
+Первый тест для этой модели — обычный рабочий стол Windows и короткий ролик со звуком через EShare и Win+K. Успешный сеанс из специального клиента EShare сам по себе не подтверждает обнаружение по Miracast. Для нативного адаптера дополнительно проверить работу Wi-Fi Direct одновременно с обычным Wi-Fi, смену ориентации, повторное подключение и освобождение изображения и звука при переходе к AirPlay.

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AirPlay · Гостиная</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;font:17px/1.45 "Inter","Helvetica Neue",Arial,sans-serif;background:#07191d;color:#eff7f3}
+body{margin:0}button,input{font:inherit}button{color:inherit;cursor:pointer;border:1px solid #ffffff40;background:#173238cc;border-radius:24px;padding:.62em 1.15em}
+button:hover{background:#325057}button:focus-visible,input:focus-visible{outline:3px solid #a7f8df;outline-offset:4px}
+button:disabled{opacity:.45;cursor:default}button.primary{background:#cefae9;color:#102f2b;border-color:transparent;font-weight:650}
+canvas,.shade{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}.shade{background:linear-gradient(0deg,#031416 0%,#06181c9c 30%,transparent 76%)}
+main{position:relative;min-height:100svh;display:flex;flex-direction:column;padding:3.4vh 5vw 2.6vh}
+header,footer,.actions,.modes,.meta{display:flex;align-items:center;gap:14px}header{justify-content:space-between}.brand{font-weight:650;font-size:1.25rem;letter-spacing:-.04em;display:flex;gap:12px;align-items:center}
+.air{display:inline-block;width:27px;height:19px;border:2px solid currentColor;border-radius:4px;position:relative;margin-bottom:5px}.air:after{content:"";position:absolute;bottom:-7px;left:4px;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:8px solid currentColor}
+time{font-variant-numeric:tabular-nums;letter-spacing:.05em}.hero{margin-top:auto;padding:15vh 0 5vh}.status{display:flex;align-items:center;gap:10px;color:#c8f1dd;font-size:.92rem}.dot{width:8px;height:8px;border-radius:50%;background:#91f2c0;box-shadow:0 0 14px #7cf0b9}
+h1{font-size:clamp(3.4rem,8vw,8rem);line-height:1;letter-spacing:-.065em;font-weight:510;margin:.17em 0 .19em;overflow-wrap:anywhere}.subtitle{font-size:clamp(1rem,1.5vw,1.4rem);color:#d6e1de;margin:0 0 1.5em}.actions,.modes{flex-wrap:wrap}
+footer{justify-content:space-between;color:#b2c4bf;border-top:1px solid #ffffff30;padding-top:1em;font-size:.83rem}.modes{gap:1.6em}.modes span{white-space:nowrap}.modes b{color:#bce9d8;margin-right:.45em}
+dialog{background:#102529;color:#eff7f3;border:1px solid #ffffff30;border-radius:24px;padding:28px;width:min(450px,92vw);max-height:90svh;box-shadow:0 16px 80px #0008}dialog::backdrop{background:#031113b8}h2{font-size:1.55rem;margin:0 0 .6em;letter-spacing:-.035em}dialog p{color:#bbcfca}dialog form,.choices{display:grid;gap:13px}.choices button{text-align:left;border-radius:12px}.field{display:grid;gap:6px}.check{display:flex;align-items:center;gap:.6em}input[type=text]{width:100%;background:#08191c;color:inherit;border:1px solid #54716e;border-radius:10px;padding:10px}input{accent-color:#a2eacb}.pin{font:600 clamp(3rem,8vw,6rem)/1.2 monospace;letter-spacing:.16em}.error{color:#ffb6a8}.error:empty{display:none}
+.art{width:clamp(90px,15vw,180px);aspect-ratio:1;border-radius:9px;background:repeating-radial-gradient(ellipse at 80% 110%,#1e5262 0 6%,#b5f1da 8%,#bcadcf 11%,#294953 16%);box-shadow:0 12px 50px #07191d80}.progress{max-width:450px;width:100%;display:flex;align-items:center;gap:12px;margin-bottom:1em}.progress input{flex:1;min-width:0}.progress output{font-variant-numeric:tabular-nums}
+.mirror{font-size:clamp(2rem,6vw,5rem);font-weight:300;letter-spacing:-.04em}.live .hero{padding-top:3vh}.live footer{display:none}
+@media(max-width:650px){main{padding:24px 6vw}.modes{gap:.65em}footer{align-items:flex-start;flex-direction:column}.hero{padding-bottom:5vh}.actions{gap:8px}button{padding:.62em .95em}.subtitle{max-width:30ch}}
+@media(max-height:500px){.hero{padding:3vh 0}.art{width:55px}h1{font-size:3rem}}
+</style>
+<canvas id="sky" aria-hidden="true"></canvas><div class="shade"></div>
+<main id="screen"><header><div class="brand"><i class="air"></i>AirPlay</div><time id="clock"></time></header>
+<section class="hero" id="hero"></section><footer><div class="modes"><span><b>▣</b>Повтор экрана</span><span><b>♫</b>Музыка</span><span><b>▷</b>Видео</span></div><span>Деморежим · Android TV</span></footer></main>
+<dialog id="panel"></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const hero=$('hero'), panel=$('panel');
+const settings={name:'Гостиная',pin:true,background:true};
+try{Object.assign(settings,JSON.parse(localStorage.getItem('tv-demo')||'{}'))}catch{}
+const titles={mirror:'Повтор экрана',music:'Музыка',video:'Видео'};
+let state='idle',mode='mirror',code='',position=0,playing=false,away=false;
+const duration=184;
+const btn=(action,title,primary=false)=>'<button data-action="'+action+'" class="'+(primary?'primary':'')+'">'+title+'</button>';
+const status=title=>'<div class="status"><i class="dot"></i>'+title+'</div>';
+const fmt=n=>Math.floor(n/60)+':'+String(n%60).padStart(2,'0');
+function render(){
+  $('screen').classList.toggle('live',state==='active');
+  if(state==='idle'){
+    hero.innerHTML=status(away?'Домашний экран ТВ':'Готов к подключению')+'<h1></h1><p class="subtitle"></p><div class="actions">'+btn('sender','Подключить устройство',true)+btn('settings','Настройки')+btn('home',away?'Вернуться в приёмник':'На главный экран ТВ')+'</div>';
+    hero.querySelector('h1').textContent=away?'Android TV':settings.name;
+    hero.querySelector('p').textContent=away?(settings.background?'Приёмник доступен в фоне.':'Фоновый приём выключен.'):'Выберите «'+settings.name+'» в меню AirPlay на своём устройстве.';
+  }else if(state==='pair'){
+    hero.innerHTML=status('Запрос с iPhone')+'<h1>Код AirPlay</h1><div class="pin">'+code+'</div><p class="subtitle">Введите этот код на устройстве отправителя.</p><div class="actions">'+btn('enter','Ввести на iPhone',true)+btn('stop','Отменить')+'</div>';
+  }else{
+    const media=mode!=='mirror';
+    hero.innerHTML=(mode==='music'?'<div class="art" aria-label="Обложка альбома"></div>':'')+status(titles[mode]+' · iPhone')+'<h1>'+(mode==='music'?'Полярный свет':mode==='video'?'Северное небо':'Экран iPhone')+'</h1>'+(mode==='mirror'?'<div class="mirror"></div><p class="subtitle">Предпросмотр экрана отправителя</p>':'<p class="subtitle">'+(mode==='music'?'Arctic Sessions · Демотрек':'Демонстрационный ролик')+'</p><label class="progress"><input id="seek" aria-label="Позиция воспроизведения" type="range" min="0" max="184" value="'+position+'"><output>'+fmt(position)+'</output> / 3:04</label>')+'<div class="actions">'+(media?btn('play',playing?'Пауза':'Продолжить',true):'')+btn('stop','Завершить сеанс')+'</div>';
+    if(!media)hero.querySelector('.mirror').textContent=$('clock').textContent;
+  }
+}
+function dialog(content){panel.innerHTML=content;if(!panel.open)panel.showModal();panel.querySelector('input,button')?.focus()}
+function close(){if(panel.open)panel.close()}
+function start(){close();state='active';playing=mode!=='mirror';position=0;render();hero.querySelector('button').focus()}
+function stop(){close();state='idle';position=0;playing=false;render();hero.querySelector('button').focus()}
+function action(a){
+  if(a==='close')return close();
+  if(a==='home'){away=!away;render();return}
+  if(a==='stop')return stop();
+  if(a==='play'){playing=!playing;render();hero.querySelector('button').focus();return}
+  if(a==='settings'){
+    dialog('<h2>Настройки приёмника</h2><form id="prefs"><label class="field">Имя телевизора<input type="text" name="tv" required maxlength="32"></label><label class="check"><input type="checkbox" name="pin">Запрашивать PIN</label><label class="check"><input type="checkbox" name="bg">Принимать в фоне</label><div class="actions"><button class="primary">Сохранить</button><button type="button" data-action="close">Отмена</button></div></form>');
+    const f=$('prefs');f.tv.value=settings.name;f.pin.checked=settings.pin;f.bg.checked=settings.background;return
+  }
+  if(a==='sender'){
+    if(away&&!settings.background)return dialog('<h2>Приёмник недоступен</h2><p>Откройте приёмник на ТВ или включите фоновый приём в настройках.</p>'+btn('close','Закрыть'));
+    dialog('<h2>Отправитель · iPhone</h2><p id="target"></p><div class="choices">'+Object.entries(titles).map(([k,v])=>btn(k,v)).join('')+btn('close','Отмена')+'</div>');$('target').textContent='Подключиться к «'+settings.name+'»';return
+  }
+  if(Object.hasOwn(titles,a)){mode=a;if(!settings.pin)return start();close();state='pair';code=String(Math.floor(Math.random()*9000)+1000);render();hero.querySelector('button').focus();return}
+  if(a==='enter'){dialog('<h2>PIN на iPhone</h2><form id="verify"><label class="field">Код с экрана ТВ<input type="text" name="digits" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="off"></label><div class="error" role="alert"></div><div class="actions"><button class="primary">Подключиться</button><button type="button" data-action="close">Назад</button></div></form>')}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(b)action(b.dataset.action)});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='prefs'){const name=f.tv.value.trim();if(!name){f.tv.focus();return}Object.assign(settings,{name,pin:f.pin.checked,background:f.bg.checked});try{localStorage.setItem('tv-demo',JSON.stringify(settings))}catch{}close();render();hero.querySelector('[data-action=settings]').focus()}else if(f.id==='verify'){if(f.digits.value===code)start();else{f.querySelector('.error').textContent='Код не совпал. Попробуйте ещё раз.';f.digits.select()}}});
+document.addEventListener('input',e=>{if(e.target.id==='seek'){position=+e.target.value;hero.querySelector('output').textContent=fmt(position)}});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&!panel.open&&state!=='idle'){stop();return}
+  if(!e.key.startsWith('Arrow')||e.target.matches('input[type=text],input[type=range]'))return;
+  const items=[...(panel.open?panel:hero).querySelectorAll('button,input')];
+  const direction=['ArrowRight','ArrowDown'].includes(e.key)?1:-1;
+  e.preventDefault();items[(items.indexOf(document.activeElement)+direction+items.length)%items.length]?.focus()
+});
+function tick(){const now=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});$('clock').textContent=now;if(state==='active'&&mode==='mirror')hero.querySelector('.mirror').textContent=now;if(playing&&++position>=duration)return stop();if(playing){$('seek').value=position;hero.querySelector('output').textContent=fmt(position)}}
+// Layered polar landscape. All artwork is drawn locally at the display resolution.
+function landscape(){
+ const c=$('sky'),w=innerWidth,h=innerHeight,d=Math.min(devicePixelRatio||1,2);c.width=w*d;c.height=h*d;const g=c.getContext('2d');g.scale(d,d);
+ let seed=419;const rand=()=>((seed=(1664525*seed+1013904223)>>>0)/4294967296);
+ const gradient=g.createLinearGradient(0,0,0,h);['#061822','#153741','#528173','#193e42'].forEach((v,i)=>gradient.addColorStop(i/3,v));g.fillStyle=gradient;g.fillRect(0,0,w,h);
+ for(let i=0;i<260;i++){g.fillStyle='rgba(218,249,240,'+rand()*.65+')';g.fillRect(rand()*w,rand()*h*.64,1.2,1.2)}
+ g.save();g.globalCompositeOperation='screen';
+ for(let i=0;i<1000;i++){const t=i/999,x=t*w;const crest=h*(.35-.18*Math.sin(t*5-1)-.13*t+.05*Math.sin(t*12));const len=h*(.16+.23*(.5+.5*Math.sin(t*8))+.08*rand());const ray=g.createLinearGradient(x,crest-len,x,crest);ray.addColorStop(0,'transparent');ray.addColorStop(.78,'rgba(90,239,179,.10)');ray.addColorStop(.96,'rgba(147,255,188,.23)');ray.addColorStop(1,'transparent');g.fillStyle=ray;g.beginPath();g.moveTo(x,crest);g.lineTo(x+w*.055,crest-len);g.lineTo(x+w*.06,crest-len);g.lineTo(x+w*.003,crest);g.fill()}
+ g.restore();
+ for(let layer=0;layer<4;layer++){const base=[.62,.68,.75,.87][layer];g.fillStyle=['#527677','#34585c','#1e4045','#102d34'][layer];g.beginPath();g.moveTo(0,h);for(let x=0;x<=w+2;x+=2){let t=x/w;let relief=.072*Math.sin(t*8+layer*1.7)+.039*Math.sin(t*23+layer)+.014*Math.sin(t*80+layer)+rand()*.003;g.lineTo(x,h*(base+relief))}g.lineTo(w,h);g.fill()}
+}
+landscape();window.addEventListener('resize',landscape);tick();render();setInterval(tick,1000);
+</script>
+</html>

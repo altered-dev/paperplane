@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>paperplane · Сравнение макетов</title>
+  <link rel="stylesheet" href="compare.css">
+  <script defer src="../figma-import/screens.part.js"></script>
+  <script defer src="compare.js"></script>
+</head>
+<body>
+  <header class="bar">
+    <div class="brand">
+      <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+        <path fill="#e8eeea" d="M3 29 61 6 24 36Z"/>
+        <path fill="#a8b8b0" d="M24 36 61 6 21 54Z"/>
+        <path fill="#a4efd0" d="M28 38 61 6 48 51Z"/>
+      </svg><span>paperplane</span>
+    </div>
+    <span class="bar-title">Сравнение макетов</span>
+  </header>
+  <main>
+    <div class="filters">
+      <label for="scenario">Экран<select id="scenario"></select></label>
+      <label for="format">Устройство
+        <select id="format">
+          <option value="0">ТВ · 1920 × 1080</option>
+          <option value="1">Планшет · 1920 × 1200</option>
+          <option value="2">Планшет · 1200 × 1920</option>
+        </select>
+      </label>
+    </div>
+    <div class="headline">
+      <h1 id="scene-title" aria-live="polite">Сравнение макетов</h1>
+      <nav class="pager" aria-label="Переход по экранам">
+        <button id="previous" type="button" aria-label="Предыдущий экран" title="Предыдущий экран">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 6-6 6 6 6"/></svg>
+        </button>
+        <span id="position"></span>
+        <button id="next" type="button" aria-label="Следующий экран" title="Следующий экран">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m10 6 6 6-6 6"/></svg>
+        </button>
+      </nav>
+    </div>
+    <div class="views" role="group" aria-label="Стиль">
+      <button type="button" data-view="liquid" aria-pressed="true">Ртуть</button>
+      <button type="button" data-view="all" aria-pressed="false">Сравнить все</button>
+      <button type="button" data-view="fold" aria-pressed="false">Складка</button>
+      <button type="button" data-view="graphite" aria-pressed="false">Графит</button>
+    </div>
+    <section id="gallery" aria-label="Варианты выбранного экрана"></section>
+    <noscript>Для просмотра интерактивных макетов включите JavaScript.</noscript>
+  </main>
+  <template id="sample">
+    <article class="sample">
+      <div class="canvas">
+        <iframe aria-hidden="true" tabindex="-1"></iframe>
+        <a class="zoom" href="#"></a>
+      </div>
+      <div class="caption">
+        <h2></h2>
+        <a class="open" target="_blank" rel="noopener">
+          Открыть прототип
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M7 6h11v11"/></svg>
+        </a>
+      </div>
+    </article>
+  </template>
+</body>
+</html>

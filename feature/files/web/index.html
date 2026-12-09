@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <link rel="icon" href="/paperplane.svg" type="image/svg+xml">
+  <title>Paperplane · Передать файлы</title>
+  <link rel="stylesheet" href="/sender.css">
+  <script src="/backdrop.js" defer></script>
+  <script src="/thumbnails.js" defer></script>
+  <script src="/pin-entry.js" defer></script>
+  <script src="/sender.js" defer></script>
+</head>
+<body>
+  <canvas id="backdrop" aria-hidden="true"></canvas>
+  <img class="brand-mark" src="/paperplane.svg" width="48" height="48" alt="paperplane">
+  <main>
+    <section id="message">
+      <img id="hero" src="/upload.svg" width="68" height="68" alt="">
+      <h1 id="title">Подключение к Paperplane</h1>
+      <p id="detail"></p>
+      <form id="join" aria-labelledby="title" hidden>
+        <div id="digits" role="group" aria-labelledby="title" aria-describedby="detail pin-error">
+          <input id="pin" aria-label="Первая цифра" inputmode="numeric" pattern="[0-9]" maxlength="4" required autocomplete="one-time-code">
+          <input aria-label="Вторая цифра" inputmode="numeric" pattern="[0-9]" maxlength="4" required autocomplete="off">
+          <input aria-label="Третья цифра" inputmode="numeric" pattern="[0-9]" maxlength="4" required autocomplete="off">
+          <input aria-label="Четвёртая цифра" inputmode="numeric" pattern="[0-9]" maxlength="4" required autocomplete="off">
+        </div>
+        <p id="pin-error" role="alert"></p>
+        <button class="primary" disabled>Подключиться</button>
+      </form>
+      <button id="action" class="primary" hidden></button>
+    </section>
+    <section id="dashboard" aria-label="Передача файлов" hidden>
+      <div id="grid"></div>
+      <footer>
+        <div class="counts"><strong id="count"></strong><span id="amount"></span></div>
+        <progress id="total" max="1" value="0" aria-label="Общий прогресс"></progress>
+        <div class="commands"><button id="attach" aria-label="Прикрепить файлы"><img src="/attach_file.svg" alt=""></button><button id="finish">Отменить всё</button></div>
+      </footer>
+    </section>
+    <p id="notice" role="status" hidden></p>
+    <input type="file" id="picker" multiple hidden>
+  </main>
+  <template id="tile">
+    <article>
+      <button class="thumb">
+        <img class="icon" src="/description.svg" alt="">
+        <img class="preview" alt="" hidden>
+        <svg viewBox="0 0 100 100" aria-hidden="true"><rect x="2" y="2" width="96" height="96" rx="7" pathLength="100" class="track"/><rect x="2" y="2" width="96" height="96" rx="7" pathLength="100" class="line"/></svg>
+        <span class="cross"><img src="/close.svg" alt=""></span>
+      </button>
+      <div class="name"><span></span></div><span class="size"></span>
+      <button class="retry" hidden>Повторить</button>
+    </article>
+  </template>
+  <noscript>Для передачи файлов включите JavaScript в браузере.</noscript>
+</body>
+</html>

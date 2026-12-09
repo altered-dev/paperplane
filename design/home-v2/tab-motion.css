@@ -1,0 +1,28 @@
+/* Only the mode content moves. The tab strip and dot field stay in place. */
+@keyframes pane-out { to { translate:var(--pane-exit) 0; opacity:0 } }
+@keyframes pane-in { from { translate:var(--pane-enter) 0; opacity:0 } }
+:root { --pane-exit:-5vw; --pane-enter:5vw; --pane-time:280ms }
+html[data-tab-direction="air"] { --pane-exit:5vw; --pane-enter:-5vw }
+:root::view-transition-old(root) { animation:pane-out var(--pane-time) ease both }
+:root::view-transition-new(root) { animation:pane-in var(--pane-time) ease both }
+:root::view-transition-group(mode-tabs), :root::view-transition-group(mode-tools),
+:root::view-transition-group(mode-backdrop) { animation:none }
+:root::view-transition-old(mode-tabs), :root::view-transition-old(mode-tools),
+:root::view-transition-old(mode-backdrop) { display:none }
+:root::view-transition-new(mode-tabs), :root::view-transition-new(mode-tools),
+:root::view-transition-new(mode-backdrop) { animation:none }
+.tabs,.home-transfer-tabs { view-transition-name:mode-tabs }
+#dots,#file-dots { view-transition-name:mode-backdrop }
+.tools,.preview-nav { view-transition-name:mode-tools }
+.airplay-frame.loading { opacity:0; pointer-events:none }
+.airplay-frame.switching,html.embedded-motion,html.embedded-motion body { background:transparent }
+.embedded-motion #dots { visibility:hidden }
+[data-pane-phase="out"] :is(#files > :not(.tabs),#view > :not(.home-transfer-tabs),#controls) {
+  animation:pane-out var(--pane-time) ease both
+}
+[data-pane-phase="in"] :is(#files > :not(.tabs),#view > :not(.home-transfer-tabs),#controls) {
+  animation:pane-in var(--pane-time) ease both
+}
+@media(prefers-reduced-motion:reduce) {
+  :root { --pane-time:0s }
+}

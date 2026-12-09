@@ -1,0 +1,9 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+settings:
+  android:
+    namespace: tv.airplay.browser
+    compileSdk: 37
+    minSdk: 26

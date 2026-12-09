@@ -1,0 +1,4 @@
+{
+    global: Java_io_github_jqssun_airplay_bridge_NativeBridge_*;
+    local: *;
+};

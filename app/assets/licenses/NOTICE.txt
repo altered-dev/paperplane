@@ -1,0 +1,7 @@
+Native AirPlay receiver and selected Kotlin components from jqssun/android-airplay-server (GPL-3.0).
+Corresponding upstream source: https://github.com/jqssun/android-airplay-server/tree/a46cca0a6a1274e9e33c0e750f0f1c1eb1d881ea
+Upstream APK: https://github.com/jqssun/android-airplay-server/releases/tag/v0.0.36
+Upstream APK SHA-256: b8c7c595ed93f91562feedce92c27800f08f9c84df424f6ac2045e82324cf2a4
+Source of Paperplane's libairplay_receiver.so: https://github.com/altered-dev/android-airplay-server/tree/0035245627a5a9c100553e5e4a39a62988f8dccb
+Paperplane source and native build instructions: https://github.com/altered-dev/paperplane/tree/v0.3.45/feature/airplay
+The packaged libairplay_receiver.so was compiled with Android NDK 27.2.12479018.

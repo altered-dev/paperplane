@@ -1,0 +1,15 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+dependencies:
+  - ../../common/diagnostics
+  - ../../common/ui
+
+settings:
+  compose:
+    enabled: true
+  android:
+    namespace: tv.airplay.diagnostics.presentation
+    compileSdk: 37
+    minSdk: 26

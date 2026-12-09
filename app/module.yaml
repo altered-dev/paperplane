@@ -1,0 +1,15 @@
+product: android/app
+
+apply:
+  - //app/integration.module-template.yaml
+  - //app/apk.module-template.yaml
+
+dependencies:
+  - //contracts/browser
+  - //feature/files
+  - //feature/keyboard
+
+settings:
+  android:
+    versionCode: 69
+    versionName: 0.3.46

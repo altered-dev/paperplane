@@ -1,0 +1,45 @@
+.music-player {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  padding: 5% 5% 12%; isolation: isolate; outline: none;
+}
+.music-backdrop { position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center; }
+.music-backdrop:not([hidden])::after { content:'';position:absolute;inset:0;background:linear-gradient(#071015b0,#080f1494,#070e14bd); }
+.music-stack { display:flex;align-items:center;flex-direction:column;max-width:100%;width:100%; }
+.music-stack h1 { font-size:32px;line-height:1.12;margin:0;max-width:100%;overflow-wrap:anywhere;text-wrap:balance; }
+.music-artist { min-height:1.4em;font:400 21px/1.4 Manrope,sans-serif;margin-top:10px; }
+.music-art-row { position:relative;display:grid;place-items:center;margin-top:16px; }
+.music-art {
+  width:min(46vh,calc(100vw - 190px));aspect-ratio:1;display:grid;place-items:center;padding:0;
+  background:var(--v2-control) center/cover;border-radius:14px;color:var(--v2-primary);
+}
+.music-art svg { width:24%;height:24%;fill:currentColor; }
+.music-art.paused::before {content:'';grid-area:1/1;width:100%;height:100%;border-radius:inherit;background:#0006;}
+.music-art.paused svg {grid-area:1/1;z-index:1;color:var(--v2-text);}
+.music-art:disabled {cursor:default;pointer-events:none;}
+.music-art {outline:var(--v2-focus-width) solid transparent;outline-offset:var(--v2-focus-gap);transition:outline-color 180ms ease;}
+.music-player:not(.hud-closed) .music-art:focus-visible {outline-color:var(--v2-primary);}
+.music-track:focus-visible {outline:var(--v2-focus-width) solid var(--v2-primary);outline-offset:var(--v2-focus-gap);}
+.music-track {position:absolute;top:50%;transform:translateY(-50%);border-radius:50%;background:transparent;color:var(--v2-text);width:56px;height:56px;display:grid;place-items:center;}
+.music-prev {right:calc(100% + 16px)}.music-next {left:calc(100% + 16px)}
+.music-track svg {width:29px;height:29px;fill:currentColor;}
+.music-source-hint {font-size:18px;margin-top:14px;}
+.music-footer {position:absolute;bottom:calc(5% + var(--v2-action-size));left:5%;right:5%;display:grid;pointer-events:none;}
+.music-bar {grid-row:1;min-height:56px;display:grid;place-items:center;}
+.music-timeline > :is(output,.music-rail),.music-track,.music-stop,.music-source-hint {transition:opacity 180ms ease,visibility 0s;}
+.hud-closed :is(.music-timeline > output,.music-rail,.music-track,.music-stop,.music-source-hint) {opacity:0;visibility:hidden;transition:opacity 180ms ease,visibility 0s 180ms;}
+.music-quiet-rail {grid-row:1;grid-column:2;align-self:center;justify-self:center;width:100%;height:2px;border-radius:1px;background:rgb(237 247 242 / 18%);opacity:0;transition:opacity 180ms ease;}
+.music-quiet-rail span {display:block;height:100%;width:var(--progress,0%);border-radius:inherit;background:rgb(157 232 202 / 48%);}
+.hud-closed .music-quiet-rail {opacity:1;}
+.music-timeline {display:grid;grid-template-columns:max-content minmax(48px,1fr) max-content;align-items:center;gap:12px;width:min(64vw,790px);max-width:calc(100% - 140px);min-height:48px;font-size:16px;font-variant-numeric:tabular-nums;}
+.music-timeline output {min-width:5ch;white-space:nowrap;}
+.music-timeline output:first-child {grid-column:1;grid-row:1;}
+.music-timeline output:nth-of-type(2) {grid-column:3;grid-row:1;}
+.music-timeline:has(.music-rail[hidden]) {display:flex;}
+.music-rail {grid-column:2;grid-row:1;width:100%;min-width:48px;margin:0;accent-color:var(--v2-primary);height:48px;background:transparent;pointer-events:auto;}
+@media(min-height:750px) and (orientation:landscape){.music-stack h1{font-size:42px}.music-art{width:min(46vh,calc(100vw - 190px))}.music-artist{font-size:26px}}
+@media(orientation:portrait){
+  .music-player{padding:6vh 5% 13vh}.music-stack h1{font-size:clamp(30px,6.5vw,52px)}
+  .music-artist{font-size:clamp(18px,4vw,32px)}.music-art-row{margin-top:32px}
+  .music-art{width:min(61.375vw,calc(90vw - 144px))}
+  .music-timeline{width:80.25vw;max-width:100%;justify-self:start;grid-template-columns:52px minmax(0,1fr) 52px}
+}

@@ -1,0 +1,35 @@
+repositories:
+  - https://dl.google.com/dl/android/maven2
+
+dependencies:
+  - //common/diagnostics
+  - //common/network
+  - //common/ui
+  - //contracts/device
+  - //contracts/media
+  - //contracts/reception
+  - //feature/airplay
+  - //feature/devices
+  - //feature/home
+  - //feature/music
+  - //feature/playback-diagnostics
+  - //feature/receiver
+  - //feature/video
+  - androidx.activity:activity-compose:1.12.4
+  - androidx.lifecycle:lifecycle-viewmodel-navigation3:2.10.0
+  - androidx.navigation3:navigation3-ui:1.2.2
+  - com.google.dagger:hilt-android:2.60.1
+  - org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2
+
+settings:
+  kotlin:
+    ksp:
+      processors: [com.google.dagger:hilt-compiler:2.60.1]
+  compose:
+    enabled: true
+  android:
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 1
+    minSdk: 26
+    targetSdk: 34

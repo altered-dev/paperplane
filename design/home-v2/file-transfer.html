@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<style>@view-transition { navigation:auto }</style>
+<link rel="expect" href="#tab-page-ready" blocking="render">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Paperplane · Передача файлов</title>
+<link rel="stylesheet" href="file-transfer.css">
+<canvas id="file-dots" aria-hidden="true" hidden></canvas>
+<main id="files"></main>
+<input type="file" id="chooser" multiple hidden>
+<nav class="tools" aria-label="Навигация по макетам">
+  <button id="tools-open" aria-controls="tools-panel" aria-expanded="false">Макеты</button>
+  <form id="tools-panel" hidden>
+    <label>Экран<select id="role"><option value="rx">Приёмник</option><option value="web">Страница отправителя</option></select></label>
+    <label>Состояние<select id="scene"></select></label>
+    <label>Устройство приёма<select id="format"><option value="tv">Телевизор</option><option value="tablet">Планшет</option></select></label>
+    <label id="handler-setting"><span>Файловый менеджер</span><select id="handler"><option value="yes">Доступен</option><option value="no">Отсутствует</option></select></label>
+    <button>Показать</button>
+    <button type="button" id="other">Посмотреть другую сторону передачи</button>
+    <button type="button" id="incoming">Подключить браузер</button>
+  </form>
+</nav>
+<script src="dots.js"></script>
+<script src="file-assets/symbols.js"></script>
+<script src="file-transfer.js"></script>
+<span id="tab-page-ready" hidden></span>
+</html>
+<link rel="stylesheet" href="tab-motion.css">
+<script src="tab-motion.js"></script>

@@ -1,0 +1,157 @@
+@font-face {
+  font-family: "PP Inter Tight"; src: url("fonts/InterTight.ttf") format("truetype");
+  font-weight: 100 900; font-display: swap;
+}
+@font-face {
+  font-family: "PP Manrope"; src: url("fonts/Manrope.ttf") format("truetype");
+  font-weight: 200 800; font-display: swap;
+}
+
+/* UI tokens stay inside the simulated device. Tooling and playback imagery keep their own colors. */
+[data-direction="fold"] #screen {
+  --body-face: "PP Inter Tight", Arial, sans-serif;
+  --display-face: var(--body-face);
+  --sheet: #17181b; --raised-sheet: #323337; --type: #f4f2e9; --secondary: #c7c6c0;
+  --signal: #bdf2d5; --key: #363839; --primary-key: #dbeede; --key-radius: 14px;
+  --panel-image: url("../ambient/art/satin.jpg");
+}
+[data-direction="liquid"] #screen {
+  --body-face: "PP Manrope", Arial, sans-serif;
+  --display-face: var(--body-face);
+  --sheet: #0c252a; --raised-sheet: #24484b; --type: #f2f8f4; --secondary: #c4dcd8;
+  --signal: #a7ffe1; --key: #254346; --primary-key: #bdf8e7; --key-radius: 60px;
+  --panel-image: url("../ambient/art/mercury.jpg");
+}
+[data-direction="graphite"] #screen {
+  --body-face: "PP Manrope", Arial, sans-serif;
+  --display-face: "PP Inter Tight", Arial, sans-serif;
+  --sheet: #10171c; --raised-sheet: #24323c; --type: #f1f4fa; --secondary: #c1cbd4;
+  --signal: #98e8ee; --key: #2b3841; --primary-key: #a5e3eb; --key-radius: 8px;
+  --panel-image: url("../ambient/art/graphite.jpg");
+}
+
+#screen[data-surface] {
+  color: var(--type); font-family: var(--body-face);
+  background: var(--sheet);
+}
+#screen[data-surface="paper"]::before {
+  content: ""; pointer-events: none; position: absolute; inset: 0;
+  background-image: linear-gradient(90deg, var(--sheet) 14%, transparent 125%), var(--panel-image);
+  background-size: cover; background-position: center; opacity: .23;
+}
+[data-direction="fold"] #screen[data-surface="paper"]::before {
+  clip-path: polygon(71% 0, 100% 0, 100% 100%, 34% 100%);
+}
+[data-direction="liquid"] #screen[data-surface="paper"]::before {
+  background-image: linear-gradient(95deg, var(--sheet) 0%, transparent 100%), var(--panel-image);
+  background-position: 50% 42%; opacity: .31;
+}
+[data-direction="graphite"] #screen[data-surface="paper"]::before {
+  background-image: linear-gradient(95deg, var(--sheet) 5%, transparent), var(--panel-image);
+  background-position: 80% 50%; opacity: .25;
+}
+#screen[data-surface] .display-type, #screen[data-surface] .track-title {
+  font-family: var(--display-face); letter-spacing: -.035em;
+}
+[data-direction="fold"] #screen .display-type,
+[data-direction="fold"] #screen .track-title { font-weight: 560 !important; }
+[data-direction="liquid"] #screen .display-type,
+[data-direction="liquid"] #screen .track-title { font-weight: 520 !important; letter-spacing: -.035em; }
+[data-direction="graphite"] #screen .display-type,
+[data-direction="graphite"] #screen .track-title { font-weight: 680 !important; letter-spacing: -.018em; }
+#screen .label[data-ink="paper"] { color: var(--type) !important; }
+#screen .label[data-ink="mute"] { color: var(--secondary) !important; }
+#screen .label[data-ink="mint"] { color: var(--signal) !important; }
+#screen [data-layer="paperplane"] { font-weight: 720 !important; letter-spacing: -.045em; }
+#screen [data-layer="Готово к подключению"] { color: var(--signal) !important; }
+#screen [data-layer="Готово к подключению"]::before {
+  content: ""; display: inline-block; width: .35em; height: .35em; margin: 0 .55em .15em 0;
+  border-radius: 100%; background: currentColor;
+}
+#screen .action-key {
+  font-family: var(--body-face); font-weight: 640;
+  border-radius: var(--key-radius); background: var(--key); color: var(--type);
+}
+#screen .action-key.primary { background: var(--primary-key); color: #122024; }
+#screen:is([data-format="landscape"],[data-format="portrait"]) .action-key { min-height:96px; }
+#screen .media-key [data-layer="Матовая клавиша"][data-ink="raised"] { background: var(--key) !important; }
+#screen .media-key [data-layer="Матовая клавиша"][data-ink="mint"] { background: var(--primary-key) !important; }
+#screen .option-row { background: var(--raised-sheet) !important; box-shadow: none !important; }
+
+/* Slant of a sheet across the full-bleed exposure, echoed by the square-cut controls. */
+[data-direction="fold"] #screen[data-surface="home"] .home-scrim {
+  background: linear-gradient(104deg, #0c0d10ed 0%, #0c0d10ce 30%, #15141629 68%, #15141600 100%) !important;
+}
+[data-direction="fold"] .home-scrim::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(104deg, transparent 54.94%, #e0f5e738 55%, #d8dfde0c 55.16%, transparent 80%);
+}
+[data-direction="fold"] .option-row { border-radius: 12px !important; }
+[data-direction="fold"] .media-key,
+[data-direction="fold"] .media-key [data-layer="Матовая клавиша"] { border-radius: 19px !important; }
+[data-direction="fold"] .record-cover { border-radius: 8px !important; box-shadow: 8px 12px 32px #090a0c77; }
+[data-direction="fold"] .record-cover [data-cover] { border-radius: 8px !important; }
+
+/* In Mercury the image is an illuminated basin around a quiet, centered reading area. */
+[data-direction="liquid"] #screen[data-surface="home"] .home-scrim {
+  background: radial-gradient(ellipse at 50% 65%, #071a1ff0 0%, #071a1fe0 28%, #0923298c 60%, #0f41452e),
+    linear-gradient(0deg,#06181dcc,transparent 40%) !important;
+}
+[data-direction="liquid"] #screen[data-surface="home"] iframe { filter: saturate(.78) hue-rotate(4deg); }
+[data-direction="liquid"] #screen .action-key:not(.primary),
+[data-direction="liquid"] #screen .option-row {
+  background: linear-gradient(158deg,#305456f5,#193639f9) !important;
+}
+[data-direction="liquid"] #screen .option-row { border-radius: 38px !important; }
+[data-direction="liquid"] #screen .record-cover { border-radius: 65px !important; box-shadow: 0 24px 58px #061a1bb8; }
+[data-direction="liquid"] .record-cover [data-cover] { border-radius: 65px !important; }
+[data-direction="liquid"] #screen [data-layer="Тон музыкального фона"] { background: #06272a !important; }
+[data-direction="liquid"] #screen [data-layer="Панель подключения"] {
+  background: linear-gradient(115deg,#244246eb,#1b3337eb) !important; border-radius: 84px !important;
+}
+[data-direction="liquid"] [data-layer="Панель подключения"] .label { text-align: center !important; }
+[data-direction="liquid"] [data-layer="Панель подключения"] [data-layer="Индекс подключения"],
+[data-direction="liquid"] [data-layer="Панель подключения"] [data-layer="Кромка"] { visibility: hidden; }
+[data-direction="liquid"] #screen [data-layer="Карточка приёмника"] {
+  border-radius: 55px !important;
+  background: radial-gradient(ellipse at 75% 5%, #d6f4e9, #a4c8c4 53%, #7a9c9d) !important;
+}
+[data-direction="liquid"] [data-layer="Шлифованный никель · гравировка"] rect,
+[data-direction="graphite"] [data-layer="Шлифованный никель · гравировка"] rect { fill: transparent; }
+
+/* Precision surfaces: straight seams, measured numbers and a low, wide optical axis. */
+[data-direction="graphite"] #screen[data-surface="home"] .home-scrim {
+  background: linear-gradient(0deg,#0a1118fa 0%,#0a1118eb 32%,#0a111896 52%,#07111613 84%),
+    linear-gradient(90deg,#0b151d75,transparent 70%) !important;
+}
+[data-direction="graphite"] #screen[data-surface="home"] iframe { filter: saturate(.42) contrast(1.06); }
+[data-direction="graphite"] #screen .option-row {
+  background: #152027ed !important; border-radius: 5px !important; box-shadow: inset 0 -2px #40505a !important;
+}
+[data-direction="graphite"] #screen .media-key,
+[data-direction="graphite"] #screen .media-key [data-layer="Матовая клавиша"] { border-radius: 10px !important; }
+[data-direction="graphite"] #screen .record-cover,
+[data-direction="graphite"] .record-cover [data-cover] { border-radius: 2px !important; }
+[data-direction="graphite"] #screen [data-layer="Тон музыкального фона"] { background: #111e28 !important; }
+[data-direction="graphite"] #screen [data-layer="Панель подключения"] { background: #182731 !important; border-radius: 8px !important; }
+[data-direction="graphite"] #screen [data-layer="Карточка приёмника"] {
+  border-radius: 6px !important; background: #28363c !important;
+}
+[data-direction="graphite"] [data-layer="Карточка приёмника"] .label { color: #ecf4f4 !important; }
+[data-direction="graphite"] #screen [data-layer="0 8 4 2"],
+[data-direction="graphite"] #screen [data-layer="Время у бегунка"],
+[data-direction="graphite"] #screen [data-layer="Оставшееся время"] {
+  font-variant-numeric: tabular-nums; letter-spacing: .055em;
+}
+[data-direction="graphite"] #screen [data-layer="Позиция"],
+[data-direction="graphite"] #screen [data-layer="Прошло в передаче"] { background: var(--signal) !important; }
+
+#screen[data-format="portrait"][data-surface="paper"]::before {
+  background-position: 64% 0; background-size: auto 70%; background-repeat: no-repeat;
+}
+[data-direction="fold"] #screen[data-format="portrait"] .home-scrim {
+  background: linear-gradient(0deg,#0d0d10f5 5%,#101114e6 48%,#10111430 78%,#10111460) !important;
+}
+[data-direction="liquid"] #screen[data-format="portrait"] .home-scrim {
+  background: linear-gradient(0deg,#081e22f5 12%,#071a1ff0 38%,#0925277a 56%,#112b330c 85%) !important;
+}

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>paperplane · Приёмник AirPlay</title>
+  <link href="preview.css" rel="stylesheet">
+  <link href="directions.css" rel="stylesheet">
+</head>
+<body>
+  <header aria-label="Просмотр макета">
+    <label>Устройство <select id="format">
+      <option value="auto">По размеру окна</option>
+      <option value="0">ТВ · 1920 × 1080</option>
+      <option value="1">Планшет · 1920 × 1200</option>
+      <option value="2">Планшет · 1200 × 1920</option>
+    </select></label>
+    <label>Экран <select id="scenario"></select></label>
+    <label>Стиль <select id="direction">
+      <option value="liquid">Ртуть</option>
+      <option value="fold">Складка</option>
+      <option value="graphite">Графит</option>
+    </select></label>
+    <a id="compare-link" href="compare.html">Сравнить стили</a>
+    <button id="kit">Компоненты</button>
+    <button id="incoming" title="Проверить подключение в макете">Подключить iPhone</button>
+    <button id="full">На весь экран</button>
+  </header>
+  <main><div id="screen"></div></main>
+  <script src="../figma-import/kit.js"></script>
+  <script src="../figma-import/screens.part.js"></script>
+  <script src="directions.js"></script>
+  <script src="preview.js"></script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+modules:
+  - app
+  - app/airplay-only
+  - app/shell
+  - common/diagnostics
+  - common/network
+  - common/ui
+  - contracts/device
+  - contracts/browser
+  - contracts/media
+  - contracts/reception
+  - feature/airplay
+  - feature/devices
+  - feature/files
+  - feature/keyboard
+  - feature/music
+  - feature/playback-diagnostics
+  - feature/receiver
+  - feature/home
+  - feature/video

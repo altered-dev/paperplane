@@ -1,0 +1,22 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+dependencies:
+  - com.google.zxing:core:3.5.3
+  - androidx.compose.foundation:foundation:1.13.0
+  - androidx.compose.material3:material3:1.4.0: exported
+  - androidx.lifecycle:lifecycle-runtime-compose:2.10.0: exported
+
+test-dependencies:
+  - org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2
+
+settings:
+  compose:
+    enabled: true
+  android:
+    namespace: tv.airplay.ui
+    compileSdk:
+      apiLevel: 37
+      minorApiLevel: 1
+    minSdk: 26

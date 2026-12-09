@@ -1,0 +1,8 @@
+dependencies:
+  - //app/shell
+
+settings:
+  android:
+    applicationId: ru.ghghgrnt.paperplane
+    signing: enabled
+    abiFilters: [armeabi-v7a, arm64-v8a, x86_64]

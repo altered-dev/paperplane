@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru" data-material="mercury">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101614">
+  <title>Фон ожидания · paperplane</title>
+  <link rel="stylesheet" href="ambient.css">
+  <script defer src="renderer.js"></script>
+  <script defer src="controls.js"></script>
+</head>
+<body>
+  <div class="surface" aria-hidden="true">
+    <img id="plate" alt="" src="art/mercury.jpg">
+    <div id="reflection"></div>
+    <canvas id="material"></canvas>
+  </div>
+  <div class="shade" aria-hidden="true"></div>
+  <main id="receiver">
+    <div class="brand"><svg viewBox="0 0 64 64" aria-hidden="true"><path fill="#ebefed" stroke="none" d="M3 29 61 6 24 36Z"/><path fill="#a8b8b0" stroke="none" d="M24 36 61 6 21 54Z"/><path fill="#a4efd0" stroke="none" d="M28 38 61 6 48 51Z"/></svg>paperplane</div>
+    <section class="welcome" aria-labelledby="room">
+      <p class="ready"><span></span>Готово к подключению</p>
+      <h1 id="room">Гостиная</h1>
+      <p class="instructions">Выберите «Гостиная» в AirPlay<br class="wide"> на iPhone, iPad или Mac.</p>
+      <nav aria-label="Приёмник"><button id="help" class="primary">Как подключиться</button><button id="settings">Настройки</button></nav>
+    </section>
+  </main>
+  <button id="bare" class="round" aria-label="Показать только фон" title="Показать только фон (F)">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+  </button>
+  <dialog id="sheet" aria-labelledby="sheet-title">
+    <header class="sheet-head"><h2 id="sheet-title" style="color:var(--fg)"></h2><button id="close" class="round" aria-label="Закрыть"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+    <div id="preferences">
+      <h3 id="surface-label">Фон ожидания</h3>
+      <div id="choices" class="choices" role="group" aria-labelledby="surface-label"></div>
+      <h3 id="motion-label">Движение</h3>
+      <div id="motion" class="modes" role="group" aria-labelledby="motion-label">
+        <button data-mode="system">Как в системе</button><button data-mode="on">Включено</button><button data-mode="off">Уменьшено</button>
+      </div>
+      <p class="hint">В режиме «Уменьшено» фон остаётся неподвижным.</p>
+      <div class="actions"><button class="primary" id="save">Сохранить</button><button id="cancel">Отмена</button></div>
+    </div>
+    <div id="guide" hidden>
+      <p>Подключите оба устройства к одной сети.</p>
+      <dl>
+        <dt>Повтор экрана</dt><dd>На iPhone, iPad или Mac откройте Пункт управления. Выберите «Повтор экрана», затем «Гостиная».</dd>
+        <dt>Музыка и видео</dt><dd>В меню AirPlay вашего плеера выберите «Гостиная».</dd>
+      </dl>
+      <p class="hint">Если здесь появится код, введите его на iPhone, iPad или Mac.</p>
+      <button class="primary" id="done">Закрыть справку</button>
+    </div>
+  </dialog>
+  <p id="notice" role="status" class="sr"></p>
+</body></html>

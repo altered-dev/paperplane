@@ -1,0 +1,19 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+dependencies:
+  - ../../common/diagnostics
+  - ../../contracts/device
+  - ../../contracts/media
+  - ../../contracts/reception
+  - com.google.dagger:hilt-android:2.60.1
+
+settings:
+  kotlin:
+    ksp:
+      processors: [com.google.dagger:hilt-compiler:2.60.1]
+  android:
+    namespace: tv.airplay.protocol
+    compileSdk: 37
+    minSdk: 26

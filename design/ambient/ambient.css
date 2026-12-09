@@ -1,0 +1,104 @@
+:root {
+  color-scheme:dark;
+  --fg:#f0f5f2; --muted:#c4d0ce; --mint:#a0f8d4; --plate:url("art/satin.jpg");
+  --cycle:16s; --inset-x:clamp(24px,5vw,96px); --inset-y:clamp(24px,4.7vh,56px);
+  --action-gap:16px; --section-gap:24px; --dialog-pad:32px; --dialog-width:800px;
+  font-family:"Golos Text","Inter","Roboto","Arial",sans-serif;
+  background:#0d1515; color:var(--fg);
+}
+* { box-sizing:border-box }
+body { margin:0; overflow:hidden }
+svg { display:block; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round }
+.surface,.shade,#receiver,.surface>* { position:fixed; inset:0 }
+.surface { overflow:hidden; background:#141c1c }
+#plate,#material,#reflection { width:100%; height:100%; display:block }
+#plate { object-fit:cover; object-position:50% 50% }
+#plate,#reflection { transform:scale(var(--crop,1)); transform-origin:center }
+#reflection { background-image:var(--plate); background-size:cover; background-position:center; pointer-events:none; mix-blend-mode:screen; opacity:.27 }
+#material { opacity:0; pointer-events:none }
+.gl-ready #material { opacity:1 }
+.sleeping #material { opacity:0 }
+.embedded #bare { display:none }
+.gl-ready #reflection { display:none }
+/* File URLs and devices without WebGL use a moving reflection cast over a stationary plate. */
+[data-material=satin] #reflection { mask-image:linear-gradient(117deg,transparent 28%,#000 49%,transparent 69%); mask-size:230% 100%; animation:satin-light var(--cycle) ease-in-out infinite }
+[data-material=mercury] #reflection { mask-image:radial-gradient(ellipse at 62% 49%,#000 7%,transparent 46%); mask-size:155% 125%; animation:mercury-light var(--cycle) ease-in-out infinite }
+[data-material=tide] #reflection { mask-image:repeating-radial-gradient(ellipse at 28% 84%,transparent 0%,#000 17%,transparent 38%); mask-size:170% 170%; animation:tide-light var(--cycle) ease-in-out infinite }
+[data-material=graphite] #reflection { mask-image:linear-gradient(19deg,transparent 19%,#000 47%,transparent 65%); mask-size:105% 190%; animation:graphite-light var(--cycle) ease-in-out infinite }
+[data-material=bismuth] #reflection { mask-image:linear-gradient(157deg,transparent 25%,#000 49%,transparent 72%);mask-size:160% 205%;animation:bismuth-light var(--cycle) ease-in-out infinite }
+[data-material=tungsten] #reflection { mask-image:linear-gradient(118deg,transparent 38%,#000 50%,transparent 63%);mask-size:195% 100%;animation:tungsten-light var(--cycle) ease-in-out infinite }
+@keyframes bismuth-light {0%,100%{mask-position:30% 18%;filter:hue-rotate(-7deg);opacity:.16}50%{mask-position:64% 74%;filter:hue-rotate(11deg);opacity:.33}}
+@keyframes tungsten-light {0%,100%{mask-position:14% 50%;opacity:.12}50%{mask-position:73% 50%;opacity:.32}}
+@keyframes satin-light { 0%,100%{mask-position:8% 50%;opacity:.14}50%{mask-position:86% 50%;opacity:.34} }
+@keyframes mercury-light { 0%,100%{mask-position:6% 25%;opacity:.19}50%{mask-position:82% 68%;opacity:.34} }
+@keyframes tide-light { 0%,100%{mask-position:15% 75%;opacity:.17}50%{mask-position:73% 27%;opacity:.32} }
+@keyframes graphite-light { 0%,100%{mask-position:50% 5%;opacity:.13}50%{mask-position:50% 89%;opacity:.27} }
+.still #reflection,.sleeping #reflection { animation-play-state:paused }
+.still #reflection { opacity:0; visibility:hidden }
+.shade { pointer-events:none; background:linear-gradient(90deg,rgba(6,14,15,.91),rgba(6,14,15,.72) 28%,rgba(6,14,15,.28) 57%,transparent 84%),linear-gradient(0deg,rgba(6,13,14,.48),transparent 18%,transparent 86%,rgba(6,13,14,.24)); transition:opacity .2s }
+#receiver { padding:0 var(--inset-x); pointer-events:none }
+button { font:inherit; font-weight:560; font-size:clamp(16px,1.52vw,30px); min-height:52px; padding:.69em 1.16em; border:1px solid #8caca533; border-radius:99px; background:#202c2d; color:var(--fg); cursor:pointer; touch-action:manipulation }
+button.primary { background:var(--mint); color:#0a2820; border-color:transparent }
+button:active { filter:brightness(.9) }
+button:focus-visible { outline:3px solid #e6fff4; outline-offset:5px; box-shadow:0 0 0 7px #1b3e37 }
+.brand { display:flex; align-items:center; gap:12px; position:absolute; top:var(--inset-y); font-weight:570; font-size:clamp(20px,1.75vw,34px); letter-spacing:-.035em }
+.brand svg { color:var(--mint); width:1.25em }
+.welcome { position:absolute; top:50%; transform:translateY(-50%); max-width:min(62vw,1160px) }
+.ready { margin:0 0 var(--action-gap); font-size:clamp(18px,1.65vw,33px); color:#b1f7d8; display:flex; align-items:center; gap:12px; font-weight:560 }
+.ready span { width:.32em; height:.32em; border-radius:50%; background:currentColor }
+h1,h2,h3,p,dt,dd { overflow-wrap:break-word }
+h1 { margin:0; font-size:clamp(76px,7.55vw,152px); font-weight:540; letter-spacing:-.072em; line-height:1.05 }
+.instructions { margin:24px 0 var(--section-gap); font-size:clamp(22px,2.08vw,43px); font-weight:410; line-height:1.31; letter-spacing:-.028em; color:var(--muted) }
+nav,.actions,.modes { display:flex; flex-wrap:wrap; gap:var(--action-gap) }
+nav,button { pointer-events:auto }
+.round { padding:10px; min-width:48px; min-height:48px; border-radius:50%; display:grid; place-items:center }
+.round svg { width:23px; height:23px }
+#bare { position:fixed; bottom:var(--inset-y); right:var(--inset-x); color:#e7f3ee; background:#142320b8; z-index:2 }
+.bare #receiver,.bare .shade { visibility:hidden }
+.bare #bare { opacity:0; transition:opacity .15s }
+.bare.reveal #bare,.bare #bare:focus-visible { opacity:.94 }
+dialog { color:var(--fg); margin:auto; width:min(var(--dialog-width),calc(100vw - 32px)); max-height:88vh; overflow:auto; padding:var(--dialog-pad); border:1px solid #779c8f48; border-radius:32px; background:#172020f7; box-shadow:0 20px 80px #0007; }
+dialog::backdrop { background:#06110fc9 }
+.sheet-head { display:flex; justify-content:space-between; align-items:center; gap:var(--action-gap); color:var(--mint) }
+.sheet-head .round { flex:none; }
+dialog h2 { margin:0; font-size:clamp(34px,4.4vw,62px); line-height:1.05; font-weight:520; letter-spacing:-.047em }
+dialog h3,dt { font-size:22px; margin:var(--section-gap) 0 8px; font-weight:550 }
+dialog button { font-size:20px; min-height:56px; }
+.choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:var(--action-gap) }
+.choice { min-width:0; border-radius:16px; padding:0; overflow:hidden; text-align:left; }
+.choice img { width:100%; display:block; height:70px; object-fit:cover }
+.choice span { display:block; padding:8px 12px; }
+.choice[aria-pressed=true],.modes [aria-pressed=true] { border-color:var(--mint); color:var(--mint); background:#294038 }
+.hint,dd,#guide>p { font-size:20px; line-height:1.45; color:var(--muted) }
+.hint { margin:12px 0 var(--section-gap) } dd { margin:0; }
+#guide>p:first-child { margin:var(--section-gap) 0 0; }
+#guide dl { margin:0; }
+.sr { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+[hidden] { display:none!important }
+@media (min-width:1100px) and (min-aspect-ratio:17/10) {
+  :root { --inset-x:clamp(32px,6.05vw,116px); --inset-y:clamp(32px,6vh,64px); --action-gap:24px; --section-gap:32px; --dialog-pad:48px; --dialog-width:960px }
+  dialog button { min-height:64px; font-size:24px; }
+  dialog h3,dt { margin-bottom:12px; font-size:26px; }
+  .hint,dd,#guide>p { font-size:24px; }
+  .sheet-head .round,#bare { width:64px; height:64px; }
+}
+@media (orientation:portrait) {
+  #plate {object-position:var(--portrait-anchor,50%) center}
+  #reflection {background-position:var(--portrait-anchor,50%) center}
+  :root { --inset-x:clamp(24px,6vw,72px); --inset-y:clamp(24px,3.75vh,72px); --dialog-width:760px }
+  .shade { background:linear-gradient(0deg,#08100ff5 1%,#08100fe8 25%,#08100fb0 48%,#08100f24 69%,#07100f30) }
+  .welcome { top:auto; bottom:17%; transform:none; max-width:calc(100% - 2 * var(--inset-x)) }
+  h1 { font-size:clamp(64px,12vw,158px) } .instructions { font-size:clamp(20px,3.7vw,46px) }
+  .ready { font-size:clamp(15px,2.65vw,35px) } button { font-size:clamp(16px,2.7vw,30px) }
+  .choices { grid-template-columns:1fr 1fr } .choice img { height:66px }
+}
+@media (max-height:540px) and (orientation:landscape) {
+  h1{font-size:clamp(47px,6.8vw,80px)} .brand,.ready{font-size:15px}
+  .ready{margin-bottom:5px} .instructions{font-size:19px;margin:.35em 0 .5em}
+  button{min-height:48px;font-size:16px} .brand{top:4%}
+}
+@media (max-width:600px) {
+  :root { --dialog-pad:20px; --action-gap:12px; }
+  dialog button,.hint,dd,#guide>p { font-size:17px; }
+}
+@media (prefers-reduced-motion:reduce) { * { scroll-behavior:auto!important } .shade,.bare #bare {transition:none} }

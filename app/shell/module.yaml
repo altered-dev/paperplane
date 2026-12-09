@@ -1,0 +1,10 @@
+product:
+  type: kmp/lib
+  platforms: [android]
+
+apply:
+  - //app/integration.module-template.yaml
+
+settings:
+  android:
+    namespace: tv.airplay.receiver.shell

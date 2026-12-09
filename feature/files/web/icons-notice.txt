@@ -1,0 +1,3 @@
+upload.svg, attach_file.svg, description.svg and close.svg use Google's Material Symbols.
+Source: https://github.com/google/material-design-icons
+Licensed under Apache License 2.0. See Apache-2.0.txt.

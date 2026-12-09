@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>paperplane · Интерактивный прототип</title>
+<style>
+:root{--v2-heading:52px;--v2-action-size:56px;--v2-spinner:58px;--v2-focus-width:2px;--v2-focus-gap:4px;--v2-primary:#9de8ca;--v2-text:#edf7f2;--v2-secondary:rgb(237 247 242 / 79%);--v2-control:#303533}
+@media(max-width:850px){:root{--v2-heading:42px}}
+@media(max-width:550px){:root{--v2-heading:29px}}
+@font-face{font-family:Manrope;src:url('../../common/ui/composeResources/font/pp_manrope.ttf');font-weight:200 800}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#151717;color:var(--v2-text);font:400 24px Manrope,sans-serif;--mint:var(--v2-primary);--secondary:var(--v2-secondary)}canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}main{position:relative;width:100%;height:100dvh;display:grid;place-items:center;padding:5vh 5vw;text-align:center}.view{width:100%;display:flex;align-items:center;flex-direction:column}h1{font:600 var(--v2-heading)/1.12 Manrope,sans-serif;margin:0 0 20px}p{margin:0;line-height:1.48;text-wrap:balance;color:var(--secondary)}button,input{font:inherit}button{border:0;cursor:pointer;color:inherit}button:focus-visible,input:focus-visible{outline:var(--v2-focus-width) solid var(--mint);outline-offset:var(--v2-focus-gap)}.actions{display:flex;justify-content:center;gap:16px;margin-top:32px;flex-wrap:wrap}.action{border-radius:100px;padding:0 28px;min-height:var(--v2-action-size);background:var(--v2-control);font:400 19px Manrope,sans-serif}.action.primary{background:var(--mint);color:#15251e}.action:active,.setting:active{filter:brightness(.9)}.wait{font-size:clamp(26px,3.05vw,41px);line-height:1.46;font-weight:600;letter-spacing:-.035em}.phrase{display:flex;justify-content:center;align-items:center;gap:.28em;flex-wrap:wrap}.phrase:has(.cast){align-items:baseline}.cast{display:inline-grid;vertical-align:baseline;color:var(--mint);overflow:clip;align-items:baseline;line-height:inherit}.cast span{grid-area:1/1;display:block;white-space:nowrap}.cast img{width:.89em;height:.89em;object-fit:contain;margin-inline-end:.30em;vertical-align:-.08em}.cast .out{animation:leave .45s both}.cast .in{animation:arrive .45s both}@keyframes leave{to{transform:translateY(-83%);opacity:0}}@keyframes arrive{from{transform:translateY(83%);opacity:0}}
+.network{display:inline-flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:.35em;margin-top:25px;font-size:clamp(18px,1.8vw,23px)}svg.icon{width:1.08em;height:1.08em;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}.netname{white-space:nowrap}.footer{position:absolute;bottom:max(5vh,24px);left:4%;right:4%;display:flex;justify-content:center;align-items:center;gap:22px;font-size:18px}.setting{background:transparent;min-height:52px;padding:0 10px;border-radius:10px;display:flex;align-items:center;gap:12px}.toggle{width:44px;height:26px;border-radius:24px;background:#56615b;position:relative}.toggle:after{content:'';position:absolute;top:5px;left:5px;width:16px;height:16px;background:#e2ebe6;border-radius:100%;transition:transform .2s}.setting[aria-checked=true] .toggle{background:var(--mint)}.setting[aria-checked=true] .toggle:after{transform:translateX(18px);background:#193928}.background{background:var(--v2-control);min-height:var(--v2-action-size);padding:0 26px;border-radius:28px;font:400 19px Manrope,sans-serif}.pin{font:400 clamp(64px,10.666667vmin,86.4px)/1.2 Manrope,sans-serif;letter-spacing:.12em;text-indent:.12em;font-feature-settings:"tnum";font-variant-numeric:tabular-nums;text-align:center;color:inherit;background:#2b302e;border-radius:40px;padding:24px 22px;width:min(500px,100%);margin:12px 0 16px}.spin{width:var(--v2-spinner);height:var(--v2-spinner);border:3px solid #3e5149;border-top-color:var(--mint);border-right-color:var(--mint);border-radius:50%;animation:spin 1.15s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}dialog{background:#252a27;color:#edf7f2;border:1px solid #48564e;border-radius:24px;text-align:left;padding:28px;max-width:min(490px,87vw);font-size:18px}dialog::backdrop{background:#0009}dialog strong{font-weight:600;display:block;margin-bottom:10px}dialog .actions{justify-content:flex-start}.hint{font-size:16px;color:#f3c8bd;margin-top:12px}[hidden]{display:none!important}
+@media(max-width:850px){p{font-size:21px}.wait{font-size:32px}.footer{font-size:16px;gap:10px}.network{font-size:19px}.view{max-width:95%}}
+@media(max-width:550px){.wait{font-size:24px}.view{max-width:100%}p{font-size:17px}.footer{flex-wrap:wrap;gap:2px}.actions{gap:12px}.action{font-size:16px;min-height:48px}.network{font-size:15px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition:none!important}}
+.netname{font:inherit;color:inherit;background:transparent;display:inline-flex;align-items:center;gap:.30em;min-height:48px;min-width:48px;padding:0 .38em;border-radius:8px;text-decoration:none}.netname:hover,.netname:focus-visible{background:#24332d}
+@media(min-width:1000px) and (max-height:720px){.pin{font-size:64px}}
+@media(orientation:portrait){.pin{display:grid;place-items:center;height:150px;padding-block:0;font-size:clamp(64px,10.666667vw,85.333333px)}.pin~p .sender{font-size:24px}}
+#device{border:0;border-bottom:2px solid var(--mint);border-radius:9px 9px 2px 2px;background:#24332d;color:var(--mint);padding:0 .25em .05em;text-align:center;height:1.48em;min-width:3ch;max-width:min(84vw,26ch);letter-spacing:inherit}
+.sender{overflow-wrap:anywhere}
+h1 .sender{vertical-align:baseline}
+.connected-copy{max-width:100%;display:flex;flex-wrap:wrap;gap:0 .28em;align-items:baseline;justify-content:center}
+.connected-copy .cast{color:var(--mint)}
+.pin-label{font-weight:600}
+.cast{justify-items:center}
+.cast span{inline-size:max-content}
+.icon.rounded-symbol{fill:currentColor;stroke:none}
+.action.primary:focus{outline:var(--v2-focus-width) solid var(--mint);outline-offset:var(--v2-focus-gap)}
+.action.primary:hover:not(:disabled){background:#b1f1d6}.action.primary:active:not(:disabled){background:#8bd5b6;filter:none}
+.action:not(.primary):active:not(:disabled){background:#464f49;filter:none}.action:disabled{background:var(--v2-control);color:var(--v2-secondary)}
+.action,.background{inline-size:fit-content;max-inline-size:100%;flex:0 0 auto;padding-inline:28px}
+</style>
+<link rel="stylesheet" href="mirroring.css">
+<script src="dots.js"></script>
+<script src="file-assets/symbols.js"></script>
+<script src="mirroring.js"></script>
+<link rel="stylesheet" href="music.css">
+<link rel="stylesheet" href="preview.css">
+<style>@view-transition { navigation:auto }</style>
+<link rel="expect" href="#tab-page-ready" blocking="render">
+<link rel="stylesheet" href="tab-motion.css">
+<script src="tab-motion.js"></script>
+<style>.file-pin .preview-nav{display:none}.file-pin .action,.home-transfer-tabs button{font-weight:500}</style>
+<script src="music.js"></script>
+<script src="transport.js"></script>
+<link rel="stylesheet" href="video.css"><script src="video.js"></script>
+<canvas id="dots" aria-hidden="true"></canvas><main><section class="view" id="view"></section><footer class="footer" id="controls" hidden></footer></main>
+<dialog id="system"><strong id="osTitle"></strong><p id="osCopy"></p><div class="actions"><button class="action primary" id="osYes"></button><button class="action" id="osNo">Назад</button></div></dialog>
+<script>
+'use strict';
+const view=document.querySelector('#view'),footer=document.querySelector('#controls'),dialog=document.querySelector('#system');
+// Google Material Symbols Rounded, 24 px, weight 400. AirPlay artwork comes from Apple Support.
+const wifi='<svg class="icon rounded-symbol" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M480-120q-42 0-71-29t-29-71q0-42 29-71t71-29q42 0 71 29t29 71q0 42-29 71t-71 29Zm0-440q75 0 142.5 24T745-470q20 15 20.5 39.5T748-388q-17 17-42 17.5T661-384q-38-26-84-41t-97-15q-51 0-97 15t-84 41q-20 14-45 13t-42-18q-17-18-17-42.5t20-39.5q55-42 122.5-65.5T480-560Zm0-240q125 0 235.5 41T914-643q20 17 21 42t-17 43q-17 17-42 17.5T831-556q-72-59-161.5-91.5T480-680q-100 0-189.5 32.5T129-556q-20 16-45 15.5T42-558q-18-18-17-43t21-42q88-75 198.5-116T480-800Z"/></svg>';
+const ethernet=paperplaneSymbol('ethernet','icon rounded-symbol').outerHTML;
+const lock='<svg class="icon rounded-symbol" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 -960 960 960" width="24"><path d="M240-80q-33 0-56.5-23.5T160-160v-400q0-33 23.5-56.5T240-640h40v-80q0-83 58.5-141.5T480-920q83 0 141.5 58.5T680-720v80h40q33 0 56.5 23.5T800-560v400q0 33-23.5 56.5T720-80H240Zm0-80h480v-400H240v400Zm240-120q33 0 56.5-23.5T560-360q0-33-23.5-56.5T480-440q-33 0-56.5 23.5T400-360q0 33 23.5 56.5T480-280ZM360-640h240v-80q0-50-35-85t-85-35q-50 0-85 35t-35 85v80ZM240-160v-400 400Z"/></svg>';
+const casts=[['Повтор экрана','iVBORw0KGgoAAAANSUhEUgAAAGQAAABTCAYAAABpnaJBAAAEVUlEQVR4nO2d64sVZRjAf3ta0WoTUZdIoSzL8IuIqJCabmWQfS4/mgWC34XAViwvXaD/QFwtLxDR17zAWtl2od0U/Ji3Csk9WCgUriDrbjzwkLPLOfPO7J5nes/M84MDCzM7c5jfeW/PM+/7dvTVB2lCDVgPbAJWAs8AjwGdlJtR4DpwCRgCTgIDwHgRN+9oIOQB4C1gJ/BkEV+iDbgC7Ac+tRYjpSDJo8A3wAGXMYHFwGGgH+imICEi43tgneUN25wXge8spdQS1dQX+ktw0lkCfCbVPYZCpM3wkpGvpLyBkZCaNuBOPnotSkmndm3z9Kb+Bm5RTuYBXRnPfRpYq21KS4XIOCPECPABcBz4jXLzlFZHbwOzAudushAig740bmspOk81uAq8C5zQIUCalNWtvnlNR+Bp7K2QjCQ/Ae8TrrZaLkTCIWnIgKiq9AWOL7QQkhabugb8SXUZBv5IOT7DOnQymZutvmEb8leRNwsJcQrGhUSGC4kMFxIZLiQyikzHSiBuDfAKsEoHVTIGeoj2ZjxD2Em6z5cBSc+eAn5s9n+Swk274AVgeQtK4RZgl+db/uMXjQIcmyzGusrq1rSnjPY9+XWfZ4EjwGmNMBcipFuL5guG92h3XtY3WuZbC5Hrfu6lIhNLkylhKyFbgR6ja5eRl7SdNRFS0wbcyYc8sw6Lbu+6nCnhEQ1i3qNcyLOdCzyYJyVsISRLSvgO8DFwVPvnZe9RbQF2ADMD575qIUQGfaESISnhc1RnzNELfAmcCaSEV1m0IaGU8L4KyUjyg74fnMYSCyGhlPAhqktf4PgCCyEzAinhG1SXuj6DZnQWHe31lDDpz8DD75HhQiLDhUSGC4kMFxIZLiQyXEhkuJDIcCGR4UIiw4VEhguJDBcSGS4kMlxIZLiQyHAhkeFC2kzInIK+h5MQImsMNuOJ5JvZTjFCZHZP6MVpp0AhsvpmGu+1YBaVk0PIz4FzHtYliOTt7EVZL+xMXYisS0sGKfIK6K/AP8Dvum5Wo48zDeRl62/1QWedQtCVY9U1ZwolZAz4KO8/OrbjkL5WL1XnTE+IzF56XZfUdiIZqdd1OpqXlIhCJ3WdPbtNG3ongliWVF8HdRJijzb4/dqlvVv0F6waaXMMpfd1Vj95KGSfjbLi4ffIcCGR4UIiw4VEhgupuBBPCZP+DCyEhFLCE1ZQqxjd+gyaMWohJJQSNtkqqE14M3B82EJIKCW8B1hG9VgB7A6cc8lCSCgl3KULsbwDPE75WaQiBjTzmsZgo50+p4ssevlVjvPLvKfVXOCRHOf3WKyXdVZz7mmNV5LZ+qk6El0fsKiyJCj5ocF1y46spTVmNQ45qO2Ekw3ZfOwT+cNKiORUXvOUcCYkbb5ZaxbTkbqMR573kpLK18BzyX2+rEMnw7rg5XZt6J37pUL2H944edM1i25vM0T+hgbbVRS5ZQb/AxJKkh/mRWBI3xSVMUnDzOq/P5e3cdZ9y9EAAAAASUVORK5CYII='],['Выбор аудиовыхода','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'],['AirPlay в видео','iVBORw0KGgoAAAANSUhEUgAAADoAAAAwCAYAAABAIGlOAAAB90lEQVR4nOWasU7DMBBAH6d+AFKY6YTEBzA2C3/AHJg7wswCEyuwsTDRzowwsdAJ8QFITGVCAv4BnXRGIQqiSdxUyT0pQ90k9nMuttvz2vX7E0YCHAA7wCbd5g14Bm6ALy1YM9EMmNBP9oHpABj1WJLgJsAZ/WesTzQt+eIReKCb7JY4pSpaZGpx3VVOLVx13PlBQ7fIHd3nrlhQJjqn+8wXEe0lghMEJwhOEJwgOEFwguAEwQmCEwQnCE4QnCA4QXCC4ATBCYITBCcITpCW69O/ID/s0AxBL0VHwAWwYcdtm7LSUj0jE1PBQJDVLF4vRBPL7+QlW5eVkrJhxPsnJlKW3wmkdk5MhouIjiP28OU/koE0YuoyMYdfDP6o9NMyalWzzIchw1yW6PmHcO5+IWGk2bEqpGWFmvGu2qAytGP2gJl9PgLOm2SoK4T+Ikw1dK9ozlFOMmsgqeQ7XqPj2DqyCVdiDQzh2vQJxNomMMnNsTOLljrt+zS3WdisERjZiLW14I1eC5LFuTLm65BVbNc8d+3PrpSm6Lv0ElEyL7udG+BWumBIIj/JpSwoJEJjYoyKLHtBIREGjWVKRltQSINrTyPMv1XIrM5WRTPghPY5qdu5UuOaVW+py8+xSxXdYfVU/oU1qFGJbg1dr7HYjoVu3buvetE3zxRd6XxLqZIAAAAASUVORK5CYII=']];
+const states=['permission','network','loading','error','ready','pin','connected'];
+const store={get(k,f){try{return localStorage.getItem('paperplane.home.'+k)??f}catch{return f}},set(k,v){try{localStorage.setItem('paperplane.home.'+k,v)}catch{}}};
+let state='',timer,cycle,castIndex=0,editing=false,service=false,permission=store.get('permission','0')==='1',ask=store.get('code','1')==='1',name=store.get('name','Гостиная'),net=navigator.onLine,link=new URLSearchParams(location.search).get('link')==='ethernet'?'ethernet':'wifi',osKind='',returnTo='',sender='iPhone Анны';
+const motion=matchMedia('(prefers-reduced-motion:reduce)');
+function field(time){drawPaperplaneDots(document.querySelector('#dots'),time,motion.matches)}
+let last=-1000;function tick(t){if(!isMirroring()&&!document.hidden&&(t-last>110||last<0)){field(t*2);last=t}if(!motion.matches)requestAnimationFrame(tick)}requestAnimationFrame(tick);addEventListener('resize',()=>field(performance.now()*2));motion.addEventListener('change',()=>requestAnimationFrame(tick));
+function action(text,fn,primary=false){const b=document.createElement('button');b.className='action'+(primary?' primary':'');b.textContent=text;b.onclick=fn;return b}
+function message(title,body,buttons){view.innerHTML='<h1></h1><p></p><div class="actions"></div>';view.firstChild.textContent=title;view.children[1].innerHTML=body;const row=view.lastChild;buttons.forEach(([text,fn],i)=>row.append(action(text,fn,i===0)));row.firstChild?.focus()}
+function currentCast(i,cl=''){const span=document.createElement('span');span.className=cl;const img=document.createElement('img');img.alt='';img.src='data:image/png;base64,'+casts[i][1];span.append(img,document.createTextNode(state==='connected'?['повтор экрана','музыку','видео'][i]:casts[i][0]));return span}
+function changeCast(){
+  const container=document.querySelector('.cast');
+  if(!container)return;
+  const outgoing=container.lastChild;
+  castIndex=(castIndex+1)%3;
+  const incoming=currentCast(castIndex);
+  if(motion.matches){container.replaceChildren(incoming);return}
+  const from=outgoing.getBoundingClientRect().width;
+  container.append(incoming);
+  const to=incoming.getBoundingClientRect().width;
+  outgoing.className='out';
+  incoming.className='in';
+  const width=container.animate([{width:from+'px'},{width:to+'px'}],{duration:450,easing:'ease'});
+  width.finished.then(()=>outgoing.remove(),()=>outgoing.remove());
+}
+function ready(){view.innerHTML='<div class="wait"><div class="phrase"><span>Нажмите</span><span class="cast"></span></div><div class="phrase"><span>и выберите</span><input id="device" aria-label="Название устройства в AirPlay" readonly autocomplete="off" spellcheck="false"><span>в списке устройств</span></div></div><p class="network">Устройство подключено к сети <button type="button" class="netname" aria-haspopup="dialog"></button></p><p id="hint" class="hint" hidden></p>';view.querySelector('.cast').append(currentCast(castIndex));view.querySelector('.netname').innerHTML=(link==='wifi'?wifi:ethernet)+' '+(link==='wifi'?'Dom_5G':'Домашняя сеть');const networkButton=view.querySelector('.netname');networkButton.setAttribute('aria-label','Настройки сети · '+networkButton.textContent.trim());networkButton.onclick=()=>systemPanel('network');footer.hidden=false;footer.innerHTML='<button class="setting" role="switch" aria-label="Запрашивать код" aria-checked="'+ask+'">'+lock+'Запрашивать код <span class="toggle"></span></button>';const toggle=footer.firstChild;toggle.onclick=()=>{ask=!ask;store.set('code',ask?'1':'0');toggle.setAttribute('aria-checked',String(ask))};if(!permission){const b=action('Принимать в фоне',()=>systemPanel('overlay'));b.className='background';footer.append(b)}
+const input=view.querySelector('input'),hint=document.querySelector('#hint');const measure=()=>{const ctx=document.createElement('canvas').getContext('2d');ctx.font='650 '+getComputedStyle(input).fontSize+' Manrope';input.style.width=Math.max(105,ctx.measureText(input.value||'Имя').width+29)+'px'};input.value=name;measure();document.fonts.ready.then(measure);const begin=()=>{if(!editing){editing=true;input.readOnly=false;input.focus();input.setSelectionRange(input.value.length,input.value.length)}};const commit=(cancel=false)=>{if(!editing)return true;const v=input.value.trim();if(!cancel&&(!v||new TextEncoder().encode(v).length>60)){hint.textContent=v?'Не больше 60 байт':'Введите название устройства';hint.hidden=false;input.focus();return false}if(!cancel){name=v;store.set('name',v)}editing=false;input.value=name;hint.hidden=true;input.readOnly=true;measure();return true};input.onclick=begin;input.oninput=measure;input.onblur=()=>commit();input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();editing?commit():begin()}if(e.key==='Escape'&&editing){e.preventDefault();e.stopPropagation();commit(true)}};installTransferTabs();cycle=setInterval(changeCast,3800)}
+let fileProgress=null;
+function updateFileTab(tab){
+  const label=fileProgress?'Загрузка '+fileProgress.completed+'/'+fileProgress.total:'Передать файлы';
+  if(tab.dataset.label!==label){
+    const icon=fileProgress?document.createElement('span'):paperplaneSymbol('upload_file');
+    if(fileProgress)icon.className='tab-byte-ring';
+    icon.setAttribute('aria-hidden','true');tab.replaceChildren(icon,document.createTextNode(label));
+    tab.dataset.label=label;
+  }
+  if(fileProgress){
+    tab.style.setProperty('--transferred',fileProgress.ratio+'turn');
+    tab.setAttribute('aria-description','Передано '+Math.round(fileProgress.ratio*100)+'% общего объёма');
+  }else tab.removeAttribute('aria-description');
+}
+addEventListener('message',event=>{
+  if(parent===window||event.source!==parent||event.data?.type!=='paperplane:file-progress')return;
+  const {active,completed,total,ratio}=event.data;
+  fileProgress=active===true&&Number.isSafeInteger(total)&&Number.isSafeInteger(completed)&&completed>=0&&completed<total&&Number.isFinite(ratio)&&ratio>=0&&ratio<=1?{completed,total,ratio}:null;
+  const tab=view.querySelector('.home-transfer-tabs [aria-selected=false]');if(tab)updateFileTab(tab);
+});
+addEventListener('message',async e=>{
+  if(parent===window||e.source!==parent||e.data?.type!=='paperplane:tab-motion')return;
+  const direction=e.data.direction,phase=direction==='air'?'in':'out';
+  document.documentElement.classList.add('embedded-motion');
+  await animateEmbeddedPane(direction,phase);
+  if(document.documentElement.dataset.tabDirection===direction)document.documentElement.classList.remove('embedded-motion');
+});
+function installTransferTabs(){
+  const tabs=document.createElement('div');tabs.className='home-transfer-tabs';tabs.setAttribute('role','tablist');
+  for(const [label,src,selected] of [['AirPlay','airplay',true],['Передать файлы','upload_file',false]]){
+    const b=document.createElement('button'),ic=selected?document.createElement('img'):paperplaneSymbol(src);
+    if(selected){ic.src='file-assets/airplay.svg';ic.alt=''}
+    b.type='button';b.setAttribute('role','tab');b.setAttribute('aria-selected',String(selected));b.append(ic,document.createTextNode(label));tabs.append(b);
+    if(!selected)updateFileTab(b);
+    if(!selected)b.onclick=()=>{
+      if(parent!==window&&new URLSearchParams(location.search).has('filesTab'))parent.postMessage({type:'paperplane:resume-files',link},'*');
+      else location.assign('file-transfer.html?role=rx&device='+(matchMedia('(pointer:coarse)').matches?'tablet':'tv')+'&link='+link);
+    };
+    if(!selected && !matchMedia('(pointer:coarse)').matches)b.onfocus=b.onclick;
+  }
+  view.prepend(tabs);tabs.firstChild.focus();
+}
+function senderName(){return typeof sender==='string'?sender.trim():''}
+addEventListener('airplay-sender',e=>{
+  sender=typeof e.detail?.name==='string'?e.detail.name.trim():'';
+  videoSession=null;go(e.detail?.pin?'pin':'connected');
+});
+function playerSource(kind,application=''){
+  const [label,icon]=casts[kind==='music'?1:kind==='video'?2:0];
+  const source=document.createElement('div'),image=document.createElement('img'),name=document.createElement('span');
+  const caption=[senderName(),application].filter(Boolean).join(' · ');
+  source.className='player-source';source.hidden=!caption;
+  image.src='data:image/png;base64,'+icon;image.alt=label;
+  name.className='sender';name.textContent=caption;
+  source.append(image,name);return source;
+}
+function sessionView(next){
+  const paired=next==='connected';
+  const filePin=!paired&&new URLSearchParams(location.search).has('filePin');
+  view.innerHTML=paired
+    ? '<h1>Подключено к <span class="sender"></span></h1><p class="connected-copy"><span>Запустите</span><span class="cast"></span><span>для начала трансляции на это устройство</span></p>'
+    : '<p class="pin-label">Введите код</p><h1 class="pin">4176</h1><p>на устройстве <span class="sender"></span>, чтобы подключить AirPlay</p>';
+  const device=view.querySelector('.sender');
+  if(filePin)device.parentElement.textContent='в браузере, чтобы передать файлы';
+  else if(senderName())device.textContent='«'+senderName()+'»';
+  else device.parentElement.textContent=paired?'Подключено к AirPlay':'на вашем iPhone, iPad или Mac, чтобы подключить AirPlay';
+  if(paired){
+    castIndex=0;
+    view.querySelector('.cast').append(currentCast(castIndex));
+    cycle=setInterval(changeCast,3800);
+    view.querySelector('.cast').onclick=()=>{if(castIndex===0)go('mirror-loading');else if(castIndex===1)beginMusic();else videoFixture()};
+  }
+  const row=document.createElement('div');
+  row.className='actions';
+  const button=action(paired?'Отключиться':'Отменить',()=>filePin?parent.postMessage({type:'paperplane:cancel-pairing'},'*'):go('ready'),true);
+  row.append(button);
+  view.append(row);
+  button.focus();
+}
+function pickerFocus(){return document.activeElement?.closest('#preview-panel:not([hidden])')?document.activeElement:null}
+function go(next){const focus=pickerFocus();try{renderState(next)}finally{focus?.focus()}}
+function renderState(next){cancelPlayerTaps();clearPlayerRemote();if(videoCleanup){videoCleanup();videoCleanup=null}if(music&&next!=='music-player'){forgetActiveMusic();if(location.hash==='#music-player')history.replaceState(null,'',location.href.split('#')[0])}clearTimeout(timer);clearTimeout(musicHide);clearInterval(cycle);editing=false;state=next;view.replaceChildren();footer.replaceChildren();footer.hidden=true;document.body.classList.toggle('mirroring',isMirroring()||next==='video-player');if(next==='video-player'){showVideo();return}if(next==='music-player'){showMusic();return}if(next==='music-loading'){view.innerHTML='<div class="spin" role="status" aria-label="Загрузка музыки"></div>';return}if(isMirroring()){showMirror(next);return}if(next==='permission')message('Принимать в фоне','Чтобы AirPlay работал без входа в приложение,<br>выдайте paperplane разрешение на показ поверх других окон',[['Разрешить',()=>systemPanel('overlay')],['Только в приложении',()=>{store.set('skip','1');go(net?'loading':'network')}]]);else if(next==='network')message('Подключитесь к сети Wi-Fi','Для работы AirPlay это устройство должно находиться<br>в одной сети с вашим iPhone, iPad или Mac',[['Настройки Wi-Fi',()=>systemPanel('wifi')]]);else if(next==='loading'){view.innerHTML='<div class="spin" role="status" aria-label="Загрузка AirPlay"></div>';service=false;timer=setTimeout(()=>go(net?'ready':'network'),1800)}else if(next==='error')message('Что-то пошло не так','Не получилось запустить сервер AirPlay. Попробуйте ещё раз',[['Обновить',()=>go('loading')]]);else if(next==='pin'||next==='connected'){service=true;sessionView(next)}else{service=true;ready()}}
+function systemPanel(kind){osKind=kind;returnTo=state;const active=kind==='network';document.querySelector('#osTitle').textContent=active?'Android · Сеть и Интернет':kind==='wifi'?'Android · Настройки Wi-Fi':'Android · Поверх других приложений';document.querySelector('#osCopy').textContent=active?(link==='wifi'?'Wi-Fi · Dom_5G':'Ethernet · Домашняя сеть'):kind==='wifi'?'Подключиться к сети Dom_5G':'paperplane';document.querySelector('#osYes').textContent=active?'Готово':kind==='wifi'?'Подключиться':'Разрешить';dialog.showModal();document.querySelector('#osYes').focus()}
+function returnFromSystem(ok){dialog.close();if(osKind==='network'){if(net){go('ready');view.querySelector('.netname').focus()}else go('network');return}if(ok&&osKind==='overlay'){permission=true;store.set('permission','1')}if(ok&&osKind==='wifi')net=true;if(!ok){go(returnTo);return}go(returnTo==='ready'?'ready':net?'loading':'network')}
+document.querySelector('#osYes').onclick=()=>returnFromSystem(true);document.querySelector('#osNo').onclick=()=>returnFromSystem(false);dialog.oncancel=e=>{e.preventDefault();returnFromSystem(false)};
+addEventListener('offline',()=>{net=false;if(state==='video-player')openVideoScene('network');else if(isMirroring())failMirror(null);else go('network')});addEventListener('online',()=>{net=true;if(state!=='video-player'&&!isMirroring()&&!music)go('loading')});addEventListener('pagehide',()=>{service=false;clearTimeout(timer);clearInterval(cycle)});addEventListener('pageshow',e=>{if(e.persisted){if(!resumeMusic())go(net?'loading':'network')}});
+function resumeMusic(){
+  if(!net)return false;
+  const saved=readActiveMusic();if(!saved)return false;
+  restoreActiveMusic(saved);
+  go('music-player');return true;
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)resumeMusic()});
+addEventListener('storage',e=>{
+  if(localPreview||e.key!==activeMusicKey)return;
+  const saved=readActiveMusic();
+  if(!saved){if(state==='music-player')go(net?'ready':'network');return}
+  if(state==='music-player'){musicTrack=saved.track===1?1:0;updateMusic(saved,false)}
+  else if(net&&!document.hidden){restoreActiveMusic(saved);go('music-player')}
+});
+addEventListener('keydown',e=>{if(editing||dialog.open||videoKey(e)||musicKey(e)||mirrorKey(e))return;if(/^[1-7]$/.test(e.key)){go(states[+e.key-1]);return}if(e.key.toLowerCase()==='p'){if(state==='ready')go(ask?'pin':'connected');else if(state==='pin')go('connected');return}if(e.key.toLowerCase()==='e'&&state==='ready'){link=link==='wifi'?'ethernet':'wifi';go('ready')}if(e.key==='Escape'&&state==='pin')go('ready');if(['ArrowRight','ArrowLeft','ArrowDown','ArrowUp'].includes(e.key)){const all=[...document.querySelectorAll('main input,main button')],i=all.indexOf(document.activeElement);if(all.length){e.preventDefault();const candidate=all[(i+(['ArrowRight','ArrowDown'].includes(e.key)?1:-1)+all.length)%all.length];focusFromContent(candidate)}}});
+function focusFromContent(candidate){
+  const tabs=candidate.closest('[role="tablist"]');
+  const target=tabs&&!tabs.contains(document.activeElement)?tabs.querySelector('[aria-selected="true"]'):candidate;
+  target.focus();
+}
+function launch(){const k=location.hash.slice(1);if(k==='mirror-error'){const raw=mirrorQuery.get('code');mirrorErrorCode=raw===null?-1:/^-?\d+$/.test(raw)&&Number.isSafeInteger(Number(raw))?Number(raw):null}if(k==='video-player'){localPreview=true;videoFixture('play');return}go(states.includes(k)||mirrorStates.includes(k)||k==='music-player'||k==='music-loading'?k:!permission&&store.get('skip','0')!=='1'?'permission':net?'loading':'network')}addEventListener('hashchange',launch);if(new URLSearchParams(location.search).has('filePin')){document.body.classList.add('file-pin');launch();addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopImmediatePropagation();parent.postMessage({type:'paperplane:cancel-pairing'},'*')}if(e.code==='KeyT'){e.stopImmediatePropagation();parent.postMessage({type:'paperplane:show-tools'},'*')}},true)}else if(location.hash==='#video-player'||!resumeMusic())launch();
+</script>
+<nav class="preview-nav" aria-label="Навигация по прототипу">
+  <button id="preview-toggle" type="button" aria-expanded="false" aria-controls="preview-panel" title="Выбрать экран и состояние (T)">Макеты</button>
+  <form id="preview-panel" hidden>
+    <label>Экран<select id="preview-screen"></select></label>
+    <label>Состояние<select id="preview-state"></select></label>
+    <label>Имя отправителя<input id="preview-sender" type="text" placeholder="Без имени"></label>
+    <fieldset id="preview-capabilities" hidden><legend>Свойства трансляции</legend></fieldset>
+    <button type="submit">Показать</button>
+  </form>
+</nav>
+<script src="preview.js"></script>
+<span id="tab-page-ready" hidden></span>
+</html>

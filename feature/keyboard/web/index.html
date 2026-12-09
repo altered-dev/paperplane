@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="referrer" content="no-referrer">
+  <title>Paperplane · Клавиатура</title>
+  <link rel="icon" href="/paperplane.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/sender.css">
+  <link rel="stylesheet" href="/keyboard.css">
+  <script src="/backdrop.js" defer></script>
+  <script src="/pin-entry.js" defer></script>
+  <script src="/keyboard.js" defer></script>
+</head>
+<body>
+  <canvas id="backdrop" aria-hidden="true"></canvas>
+  <img class="brand-mark" src="/paperplane.svg" width="48" height="48" alt="paperplane">
+  <main>
+    <section id="message">
+      <img id="hero" src="/keyboard.svg" width="68" height="68" alt="">
+      <h1 id="title">Подключение к Paperplane</h1>
+      <p id="detail"></p>
+      <form id="join" aria-labelledby="title" hidden>
+        <div id="digits" role="group" aria-labelledby="title" aria-describedby="detail pin-error">
+          <input id="pin" aria-label="Первая цифра" inputmode="numeric" pattern="[0-9]" maxlength="4" required autocomplete="one-time-code">
+          <input aria-label="Вторая цифра" inputmode="numeric" pattern="[0-9]" maxlength="4" required autocomplete="off">
+          <input aria-label="Третья цифра" inputmode="numeric" pattern="[0-9]" maxlength="4" required autocomplete="off">
+          <input aria-label="Четвёртая цифра" inputmode="numeric" pattern="[0-9]" maxlength="4" required autocomplete="off">
+        </div>
+        <p id="pin-error" role="alert"></p>
+        <button class="primary" disabled>Подключиться</button>
+      </form>
+      <button id="action" class="primary" hidden></button>
+    </section>
+    <section id="connected" aria-label="Клавиатура" hidden>
+      <div id="dock">
+        <label id="label" for="editor"></label>
+        <div id="entry">
+          <input id="editor" aria-label="Выделите пультом текстовое поле" placeholder="Выделите пультом текстовое поле" disabled autocomplete="off">
+          <button id="ime-action" type="button" class="primary" hidden></button>
+        </div>
+        <p id="field-error" role="alert"></p>
+      </div>
+    </section>
+  </main>
+  <noscript>Для ввода текста включите JavaScript в браузере.</noscript>
+</body>
+</html>
